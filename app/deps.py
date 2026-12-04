@@ -10,6 +10,24 @@ from app.domain.profil import Profil
 from app.repository import profil_de
 from app.services.lecture import Lecteur
 
+from app.services.question import Modele
+from app.services.synthese import Texte
+
+
+def get_modele(request: Request) -> Modele:
+    modele = request.app.state.modele
+    if modele is None:
+        raise HTTPException(503, "Service de compréhension des questions indisponible")
+    return modele
+
+
+def get_modele_texte(request: Request) -> Texte | None:
+    return request.app.state.modele_texte
+
+
+ModeleQuestion = Annotated[Modele, Depends(get_modele)]
+ModeleTexte = Annotated[Texte | None, Depends(get_modele_texte)]
+
 
 def get_db(request: Request) -> sqlite3.Connection:
     return request.app.state.db
