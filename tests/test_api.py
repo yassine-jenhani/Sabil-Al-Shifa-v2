@@ -11,6 +11,8 @@ from app.domain.carnet_repond import Question
 from app.repository.demo import semer
 from datetime import timedelta
 
+from app.repository.plans import prises_de
+
 NOW = datetime(2026, 12, 1, 20, 0)
 
 
@@ -129,3 +131,30 @@ def test_plan_mal_forme_refuse():
     assert c.put(f"/plan/{pid}", json=doublon).status_code == 422
     assert c.put(f"/plan/{pid}", json={"jours_cycle": 9}).status_code == 422
     assert c.get(f"/plan/{pid}").status_code == 404          # rien n'a été enregistré
+
+def cle_du_jour(jour):
+    return f"prise:insuline_soir:{jour.isoformat()}:20:00"
+
+
+def test_prise_enregistree_et_rejouable():
+    c, db = client()
+    pid = semer(db, NOW)
+    c.put(f"/plan/{pid}", json=PLAN)
+    cle = cle_du_jour(NOW.date())
+    assert c.post(f"/prises/{pid}", json={"cle": cle, "statut": "pris"}).json() == {"ok": True}
+    assert prises_de(db, pid) == {cle: "pris"}
+    c.post(f"/prises/{pid}", json={"cle": cle, "statut": "non_pris"})     # même clé : mise à jour, pas de doublon
+    assert prises_de(db, pid) == {cle: "non_pris"}
+
+
+def test_prise_refusee_hors_plan_ou_future():
+    c, db = client()
+    pid = semer(db, NOW)
+    assert c.post(f"/prises/{pid}", json={"cle": cle_du_jour(NOW.date()), "statut": "pris"}).status_code == 404   # pas de plan
+    c.put(f"/plan/{pid}", json=PLAN)
+    assert c.post(f"/prises/{pid}", json={"cle": "prise:inconnue:2026-01-01:08:00", "statut": "pris"}).status_code == 422
+    assert c.post(f"/prises/{pid}", json={"cle": f"prise:insuline_soir:{NOW.date().isoformat()}:09:00", "statut": "pris"}).status_code == 422
+    demain = cle_du_jour(NOW.date() + timedelta(days=1))
+    assert c.post(f"/prises/{pid}", json={"cle": demain, "statut": "pris"}).status_code == 422
+    assert c.post("/prises/999", json={"cle": demain, "statut": "pris"}).status_code == 404
+    assert prises_de(db, pid) == {}
