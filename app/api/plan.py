@@ -74,7 +74,7 @@ def aujourdhui(pid: int, db: Db, maintenant: Maintenant, jour: date | None = Non
             "encouragement": {"code": code, **MESSAGES[code], "valide_par": VALIDE_PAR} if code else None,
             "questions_avant_controle": controle is not None and 0 <= (controle - jour).days <= 1,
             "reponses_deja": reponses_de(db, pid, controle),
-+            "ramadan": TEXTE_RAMADAN[plan.ramadan], "avertissement": TEXTE_PLAN,
+            "ramadan": TEXTE_RAMADAN[plan.ramadan], "avertissement": TEXTE_PLAN,
             "personnalisation": profil.personnalisation(now.year, sum(a["actif"] for a in aidants_de(db, pid)))}
 
 def enregistrer_prise(db, pid: int, cle: str, statut: str, par: str, maintenant: datetime) -> None:

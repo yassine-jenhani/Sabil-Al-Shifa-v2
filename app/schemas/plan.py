@@ -1,9 +1,10 @@
-"""Corps de requête du plan. Les champs inconnus (depuis, avertissement...) sont ignorés :
-le front renvoie tel quel ce que GET /plan lui a donné."""
+"""Corps de requête du plan, des prises, des aidants et des réponses d'avant contrôle."""
 from datetime import date
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from app.domain.controle import CODES_QUESTIONS
 
 class PriseIn(BaseModel):
     code: str
@@ -28,6 +29,17 @@ class PriseStatutIn(BaseModel):
     cle: str = Field(min_length=1, max_length=80)
     statut: str = Field(min_length=1, max_length=20)
     par: str = Field(default="patient", max_length=20)
+
+class ReponsesIn(BaseModel):
+    reponses: dict[str, Literal["oui", "non", "ne_sait_pas"]] = Field(min_length=1)
+
+    @field_validator("reponses")
+    @classmethod
+    def codes_connus(cls, v):
+        inconnus = set(v) - set(CODES_QUESTIONS)
+        if inconnus:
+            raise ValueError(f"Question inconnue : {sorted(inconnus)}")
+        return v
 
 class AidantIn(BaseModel):
     nom: str = Field(min_length=1, max_length=60)
