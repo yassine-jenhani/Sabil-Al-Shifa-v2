@@ -166,3 +166,36 @@ def test_resume_utilise_le_rythme_du_plan():
     c.put(f"/plan/{pid}", json={**PLAN, "rythme_mesures": "cycle_controle"})
     avec_plan = c.get(f"/resume/{pid}")
     assert avec_plan.status_code == 200 and isinstance(sans_plan, list)
+
+def test_aujourdhui_patient_inconnu():
+    c, _ = client()
+    assert c.get("/aujourdhui/999").status_code == 404
+
+
+def test_aujourdhui_sans_plan():
+    c, db = client()
+    pid = semer(db, NOW)
+    j = c.get(f"/aujourdhui/{pid}").json()
+    assert j["rappels"] == [] and j["controle"] is None and j["questions_avant_controle"] is False
+    assert j["jour"] == NOW.date().isoformat() and "avertissement" in j
+
+
+def test_aujourdhui_rappel_de_prise_puis_confirmee():
+    c, db = client()
+    pid = semer(db, NOW)
+    c.put(f"/plan/{pid}", json=PLAN)
+    cle = cle_du_jour(NOW.date())
+    rappels = {r["cle"]: r for r in c.get(f"/aujourdhui/{pid}").json()["rappels"]}
+    assert cle in rappels and rappels[cle]["fait"] is False
+    c.post(f"/prises/{pid}", json={"cle": cle, "statut": "pris"})
+    rappels = {r["cle"]: r for r in c.get(f"/aujourdhui/{pid}").json()["rappels"]}
+    assert rappels[cle]["fait"] is True
+
+
+def test_aujourdhui_veille_de_controle():
+    c, db = client()
+    pid = semer(db, NOW)
+    demain = (NOW + timedelta(days=1)).date().isoformat()
+    c.put(f"/plan/{pid}", json={**PLAN, "controles": [demain]})
+    j = c.get(f"/aujourdhui/{pid}").json()
+    assert j["controle"] == demain and j["questions_avant_controle"] is True
