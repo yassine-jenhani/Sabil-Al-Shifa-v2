@@ -66,7 +66,7 @@ def test_evolution_par_moment_avec_sources():
     mesures = cycle_complet(PRECEDENT, mg=180) + cycle_complet(CONTROLE, mg=140, debut=100)
     ev = evolution(p, mesures, date(2026, 12, 9))
     assert ev["comparable"] and (ev["precedent"], ev["actuel"]) == ("2026-09-10", "2026-12-10") and len(ev["lignes"]) == 5
-    a_jeun = next(l for l in ev["lignes"] if l["colonne"] == "a_jeun")
+    a_jeun = next(x for x in ev["lignes"] if x["colonne"] == "a_jeun")
     assert (a_jeun["avant_g_l"], a_jeun["maintenant_g_l"], a_jeun["nb_avant"], a_jeun["nb_maintenant"]) == (1.8, 1.4, 3, 3)
     assert len(a_jeun["ids"]) == 6
 
@@ -106,7 +106,7 @@ def test_malaises_entre_deux_controles():
 def test_malaises_raisons_malade_et_aide_d_un_tiers():
     m = mesure(1, datetime(2026, 11, 5, 9, 0), 120, "a_jeun", contexte=["malade", "aide_tierce"])
     assert malaises_entre_controles(plan_demo(), [m], date(2026, 12, 9)) == [
-        {"id": "m1", "date": "05/11 09:00", "g_l": 1.2, "raisons": ["malade", "aide d'un tiers"]}]
+        {"id": "m1", "date": "05/11 09:00", "g_l": 1.2, "raisons": ["malade", "aide d'un tiers"], "par_proche": False}]
 
 
 def test_malaises_bornes_de_la_fenetre():

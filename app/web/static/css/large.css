@@ -1,0 +1,51 @@
+.ecran{min-height:100vh;background:linear-gradient(180deg,var(--ciel) 0%,var(--jasmin) 55%);padding:28px 20px 48px}
+.marque{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;color:var(--bleu-fonce)}
+.marque img{width:44px;height:44px;border-radius:12px}
+.colonne{max-width:460px;margin:0 auto}
+.titre-hero{font-size:40px;line-height:1.08;font-weight:800;margin:34px 0 10px;letter-spacing:-.5px}
+.sous-hero{color:var(--brume);font-size:19px;margin:0 0 26px}
+.entree{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:var(--blanc);
+border-radius:24px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 0 rgba(24,42,68,.05),0 8px 22px rgba(31,95,168,.08)}
+.entree .rond{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+.entree .rond svg{width:28px;height:28px}
+.entree b{font-size:21px;display:block}.entree span.txt{font-size:16px;color:var(--brume)}
+.r-patient{background:var(--ciel);color:var(--bleu)}.r-proche{background:var(--lavande);color:var(--violet)}.r-medecin{background:var(--sable);color:var(--ambre)}
+.installer{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;border-radius:30px;
+background:var(--bleu);color:var(--blanc);font-weight:800;font-size:20px;margin:18px 0 8px}
+.installer svg{width:24px;height:24px}
+.aide-ios{background:var(--blanc);border-radius:20px;padding:12px 16px;font-size:16px;color:var(--brume)}
+.formulaire{background:var(--blanc);border-radius:28px;padding:22px 20px;box-shadow:0 8px 26px rgba(31,95,168,.10)}
+.formulaire h1{font-size:28px;margin:0 0 4px;font-weight:800}.formulaire p{color:var(--brume);margin:0 0 14px}
+.formulaire label{display:block;font-weight:700;margin:14px 0 6px}
+.lien{display:block;text-align:center;margin-top:16px;color:var(--bleu-fonce);font-weight:700}
+.erreur{color:var(--grenade);font-weight:700;margin-top:10px}
+.onglets-role{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--jasmin);border-radius:22px;padding:5px;margin-bottom:16px}
+.onglets-role a{min-height:48px;border-radius:18px;display:grid;place-items:center;font-weight:700;color:var(--brume);text-decoration:none}
+.onglets-role a[aria-current=page]{background:var(--blanc);color:var(--bleu-fonce);box-shadow:0 2px 8px rgba(31,95,168,.12)}
+/* Espace médecin, sur ordinateur */
+.bureau{min-height:100vh;background:var(--jasmin)}
+.barre{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:var(--blanc);box-shadow:0 1px 0 #E3EBF5}
+.barre .droite{display:flex;gap:12px;align-items:center;color:var(--brume)}.barre .b-doux{background:var(--ciel)}
+.bandeau{background:linear-gradient(120deg,var(--ciel),#EEF4FC 60%,var(--lavande));padding:34px 32px 30px}
+.bandeau h1{font-size:36px;margin:0;font-weight:800;letter-spacing:-.4px}.bandeau p{margin:6px 0 0;color:var(--brume);font-size:18px}
+.contenu{max-width:1180px;margin:0 auto;padding:26px 32px 60px}
+.grille-patients{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.fiche-patient{background:var(--blanc);border-radius:26px;padding:20px;display:grid;grid-template-columns:1fr 96px;gap:8px;text-decoration:none;color:inherit;
+box-shadow:0 1px 0 rgba(24,42,68,.05),0 10px 26px rgba(31,95,168,.08);transition:transform .15s}
+.fiche-patient:hover{transform:translateY(-2px)}
+.fiche-patient h3{margin:0;font-size:22px;font-weight:800}.fiche-patient .meta{color:var(--brume);font-size:16px}
+.fiche-patient .mini{width:96px;height:96px}
+.pastilles{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:flex-start;align-content:flex-start}.fiche-patient{align-content:start}.mini .grand{font-size:104px}.mini .petit{font-size:40px}
+.pastilles span{border-radius:14px;padding:3px 12px;font-weight:700;font-size:15px}
+.p-bas{background:var(--grenade-doux);color:var(--grenade)}.p-prise{background:var(--sable);color:var(--ambre)}
+.p-q{background:var(--lavande);color:var(--violet)}.p-proche{background:var(--blanc);color:var(--violet);box-shadow:inset 0 0 0 2px var(--lavande)}.p-ok{background:var(--menthe-doux);color:var(--menthe)}
+.ajout{background:var(--blanc);border-radius:26px;padding:20px;border:2px dashed #C9D8EA}
+.ajout h3{margin:0 0 8px;font-size:20px;font-weight:800}
+.b-petit{min-height:44px;padding:6px 18px;border-radius:22px;font-weight:700;font-size:16px}
+@media (max-width:700px){.contenu,.bandeau,.barre{padding-left:18px;padding-right:18px}.bandeau h1{font-size:28px}}
+/* Classes qui remplacent les anciens attributs style (gabarits V2) */
+.lien-marque{text-decoration:none}.espace{height:26px}.note-bas{margin:18px 0 0}.note-centre{text-align:center}
+.case-accord{margin-top:18px}.b-envoyer{margin-top:18px}.lien-bouton{text-decoration:none;display:grid;place-items:center}
+.grille-medecin{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.titre-carte{font-size:24px}.formulaire h1.titre-carte{font-size:24px}.champ-code{letter-spacing:3px}
+.liste-avantages{padding-left:20px;color:var(--brume);line-height:1.7;margin:0 0 16px}

@@ -121,15 +121,32 @@ def alertes_lecteur(hors_plage):
     return {"LO": [MESSAGES["lecteur_lo"]["texte"]], "HI": [MESSAGES["lecteur_hi"]["texte"]]}.get(hors_plage, [])
 
 
-def texte_hypo_aidant(prenom, heure, g_l):
+def texte_hypo_aidant(prenom: str, heure: str, g_l: float | str) -> str:
     """Message FIXE pour l'aidant après une valeur basse. Conduite décrite par le référent médical (2 déc. 2026) :
     conscient -> sucre rapide puis aliment qui tient ; inconscient -> rien par la bouche (fausse route), secours."""
-    valeur = f"{g_l:.2f}".replace(".", ",")
-    return (f"{prenom} a noté une glycémie basse à {heure} ({valeur} g/L). Appelez-le ou passez le voir. "
-            "S'il est conscient, il doit prendre du sucre rapide (sucre, jus), puis un aliment qui tient (pain) pour que "
-            "le sucre ne rebaisse pas. S'il ne répond pas, est inconscient ou ne peut pas avaler : ne lui donnez rien à "
+    valeur = g_l if isinstance(g_l, str) else f"{g_l:.2f}".replace(".", ",") + " g/L"
+    return (f"Glycémie basse pour {prenom} à {heure} ({valeur}). Appelez {prenom} ou passez sur place. "
+            f"Si {prenom} est conscient(e) : du sucre rapide tout de suite (sucre, jus), puis un aliment qui tient (pain) "
+            f"pour que le sucre ne rebaisse pas. Sans réponse, en cas de perte de connaissance ou si {prenom} ne peut pas "
+            "avaler : ne lui donnez rien à "
             "boire ni à manger, et appelez immédiatement le SAMU (190).")
 
 
 MOTIF_HYPO_AIDANT = "conduite à tenir pour l'aidant (avis du référent médical, 2 déc. 2026) ; numéro d'urgence à confirmer"
 
+
+def alertes_pour_proche(mg: float, contexte: Collection[str], traitements: Collection[str], prenom: str,
+                        heure: str) -> list[str]:
+    """Le proche saisit pour le patient (patient sans smartphone) : les consignes s'adressent au proche.
+    Valeur basse : la conduite à tenir de l'aidant (texte fixe ci-dessus). Les autres textes fixes sont ceux du
+    patient, présentés comme un message à lui transmettre. Rien n'est généré par l'IA."""
+    textes = alertes_pour(mg, contexte, traitements)
+    if niveau_hypo(mg) > 0:
+        bas = {MESSAGES["hypo"]["texte"], MESSAGES["hypo_tres_basse"]["texte"]}
+        valeur = "le lecteur affichait LO" if "lecteur_LO" in contexte else mg / 100
+        return [texte_hypo_aidant(prenom, heure, valeur)] + [f"À transmettre à {prenom} : {t}" for t in textes if t not in bas]
+    return [f"À transmettre à {prenom} : {t}" for t in textes]
+
+
+def alertes_lecteur_proche(hors_plage: str | None, prenom: str) -> list[str]:
+    return [f"À transmettre à {prenom} : {t}" for t in alertes_lecteur(hors_plage)]

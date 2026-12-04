@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block corps_attributs %} data-pid="{{ pid }}"{% endblock %}
+{% block contenu %}
+<div class="app"><main id="vue"></main></div>
+<nav class="onglets" aria-label="Sections"><div class="in" id="onglets"></div></nav>
+{% include "_saisie.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/saisie.js"></script>
+<script src="/static/js/patient.js"></script>
+{% endblock %}

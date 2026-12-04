@@ -52,8 +52,8 @@ def comprendre(texte: str, appeler_modele: Callable[[str], Question | dict]) -> 
     try:
         q = appeler_modele(texte)
         return q if isinstance(q, Question) else Question.model_validate(q)
-    except Exception:
-        logging.getLogger("daftari").exception("Compréhension de la question échouée")
+    except Exception as e:  # noqa: BLE001 : toute panne du modèle -> hors périmètre (pas de réponse inventée)
+        logging.getLogger("shifa.ia").warning("Compréhension de la question échouée : %s", type(e).__name__)
         return Question(intention="hors_perimetre")
 
 

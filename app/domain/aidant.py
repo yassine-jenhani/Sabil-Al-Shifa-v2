@@ -36,7 +36,7 @@ def alertes_aidant(plan: Plan, prenom: str, mesures: list[dict], prises_faites: 
                         prises_faites.get(cle_prise(p.code, jour, h)) != "pris":
                     out.append({"type": "prise_non_confirmee", "gravite": "a_verifier",
                                 "texte": f"{prenom} n'a pas confirmé sa prise de {p.medicament} prévue à {h}. "
-                                         "Appelez-le pour vérifier. Ne lui conseillez pas de doubler la prise : en cas de "
+                                         "Appelez pour vérifier. Ne lui conseillez pas de doubler la prise : en cas de "
                                          "doute, demandez au médecin ou au pharmacien."})
     controle = plan.prochain_controle(jour)
     hier = jour - timedelta(days=1)

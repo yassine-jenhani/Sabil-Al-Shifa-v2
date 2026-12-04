@@ -1,0 +1,36 @@
+/* Rapport de contrôle (écran et impression). */
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-display:swap;font-weight:500;src:url(/static/fonts/baloo-bhaijaan-2-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-display:swap;font-weight:700;src:url(/static/fonts/baloo-bhaijaan-2-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-display:swap;font-weight:800;src:url(/static/fonts/baloo-bhaijaan-2-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-display:swap;font-weight:500;src:url(/static/fonts/baloo-bhaijaan-2-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-display:swap;font-weight:700;src:url(/static/fonts/baloo-bhaijaan-2-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-display:swap;font-weight:800;src:url(/static/fonts/baloo-bhaijaan-2-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+:root{--jasmin:#F5F8FC;--ciel:#DCEAF8;--bleu:#1F5FA8;--bleu-fonce:#164A85;--encre:#182A44;--brume:#56667D;--menthe:#2C9A78;
+--lavande:#EEEAFB;--sable:#FBF0DC;--ambre:#A8661A;--ambre-vif:#E3A440;--grenade:#C2334A;--grenade-doux:#FBE7EA;
+--rouge-bas:#b42318;--orange-haut:#b54708;--vert-ok:#067647;--gris:#475467}
+body{margin:0;background:var(--jasmin);color:var(--encre);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;font-weight:800;letter-spacing:-.2px}
+.barre{display:flex;justify-content:space-between;align-items:center;padding:14px 32px;background:#fff;box-shadow:0 1px 0 #E3EBF5}
+.marque{display:flex;align-items:center;gap:10px;font-family:'Baloo Bhaijaan 2',sans-serif;font-weight:800;font-size:20px;color:var(--bleu-fonce);text-decoration:none}
+.marque img{width:36px;height:36px;border-radius:10px}
+.bouton{display:inline-block;border-radius:22px;padding:8px 18px;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.bouton.plein{background:var(--bleu);color:#fff}.bouton.doux{background:var(--ciel);color:var(--bleu-fonce)}
+.bouton:focus-visible,input:focus-visible{outline:3px solid var(--bleu-fonce);outline-offset:2px}
+.bandeau{background:linear-gradient(120deg,var(--ciel),#EEF4FC 60%,var(--lavande));padding:26px 32px}
+.bandeau h1{margin:0;font-size:34px}.bandeau p{margin:4px 0 0;color:var(--brume)}
+.page{max-width:1080px;margin:0 auto;padding:22px 32px 48px}
+.carte{background:#fff;border-radius:24px;padding:18px 22px;margin:0 0 16px;box-shadow:0 1px 0 rgba(24,42,68,.05),0 8px 22px rgba(31,95,168,.07)}
+.carte h2{margin:0 0 8px;font-size:24px}.carte h3{margin:16px 0 6px;font-size:19px}
+.points{background:#FFF8EC;box-shadow:inset 5px 0 0 var(--ambre-vif),0 8px 22px rgba(31,95,168,.07)}
+table{width:100%;border-collapse:separate;border-spacing:4px}th{color:var(--brume);font-weight:700;font-size:14px}
+td{background:var(--ciel);border-radius:10px;text-align:center;padding:7px 4px;font-weight:600}
+th:first-child{text-align:left}td.gauche{background:var(--jasmin);text-align:left}
+td.bas{color:var(--rouge-bas);font-weight:700}td.haut{color:var(--orange-haut);font-weight:700}td.vide{color:#98a2b3}
+.g-important{color:var(--rouge-bas)}.g-a_discuter{color:var(--orange-haut)}.g-info{color:var(--gris)}
+.s-a_prevoir{color:var(--orange-haut);font-weight:700}.s-a_renseigner{color:var(--gris);font-weight:700}.s-a_jour{color:var(--vert-ok);font-weight:700}
+.erreur{color:var(--grenade);font-weight:700}
+li{margin:6px 0}details{margin-top:2px}small{color:var(--brume)}input{font:inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--ciel)}
+pre{white-space:pre-wrap;background:var(--jasmin);border-radius:12px;padding:10px}
+@media (max-width:700px){.barre,.bandeau,.page{padding-left:16px;padding-right:16px}.bandeau h1{font-size:28px}}
+@media print{body{background:#fff}.barre .droite,.question,details{display:none}.carte{box-shadow:none;border:1px solid #DCE3EC;break-inside:avoid}
+.bandeau{background:#fff;padding:0 0 8px}.page{padding:0}}

@@ -32,7 +32,7 @@ def test_compter_hors_cible():
 def test_filtre_par_contexte_et_selection_vide():
     L = patient_hedi()
     txt, ids = repondre(Question(intention="compter_hypos", contexte="repas_saute", jours=14), L, maintenant=NOW)
-    assert txt == "Valeurs sous 0,70 g/L sur 14 jours, jours « repas saute » : 1 sur 1 mesures." and ids == ["m22"]    
+    assert txt == "Valeurs sous 0,70 g/L sur 14 jours, jours « repas saute » : 1 sur 1 mesures." and ids == ["m22"]
     txt, ids = repondre(Question(intention="moyenne", moment="coucher", jours=14), L, maintenant=NOW)
     assert txt == "Aucune mesure sur 14 jours, au coucher." and ids == []
 
@@ -56,7 +56,8 @@ def test_question_refuse_les_valeurs_hors_schema():
 def test_question_hors_perimetre_sans_appeler_le_modele():
     appels = []
     def faux_modele(t):
-        appels.append(t); return Question(intention="moyenne")
+        appels.append(t)
+        return Question(intention="moyenne")
     for t in ("Dois-je augmenter la dose d'insuline ?", "Est-ce grave docteur ?", "Pourquoi les matins sont hauts ?",
               "Quel est son diagnostic ?"):
         q = comprendre(t, faux_modele)

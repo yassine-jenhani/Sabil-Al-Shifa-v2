@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="{{ couleur | default('#DCEAF8') }}">
+<title>{{ titre }}</title>
+{% if manifeste %}<link rel="manifest" href="{{ manifeste }}">{% endif %}
+<link rel="icon" href="/static/icone-192.png">
+<link rel="apple-touch-icon" href="/static/icone-192.png">
+<link rel="stylesheet" href="/static/css/app.css">
+{% if large %}<link rel="stylesheet" href="/static/css/large.css">{% endif %}
+</head>
+<body{% block corps_attributs %}{% endblock %}>
+{% block contenu %}{% endblock %}
+<script src="/static/js/commun.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -56,6 +56,7 @@ class Plan:
     rythme_mesures: str = "cycle_controle"
     ramadan: str = "non_discute"
     delai_aidant_min: int = 60
+    saisi_par: str = "patient"                           # « proche » quand le proche l'a saisi pour le patient
 
     def prochain_controle(self, jour: date) -> date | None:
         return min((d for d in self.controles if d >= jour), default=None)

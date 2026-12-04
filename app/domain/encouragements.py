@@ -34,7 +34,7 @@ MESSAGES = {
 VALIDE_PAR = "à compléter (relecture de l'équipe et du référent médical)"
 
 
-def choisir(plan: Plan | None, jour: date, mesures: list[dict], prises_faites: dict[str, str]) -> str | None:    
+def choisir(plan: Plan | None, jour: date, mesures: list[dict], prises_faites: dict[str, str]) -> str | None:
     """Retourne au plus un code de message pour ce jour, ou None. Règles simples, vérifiables, sans reproche."""
     du_jour = [m for m in mesures if m["date"].date() == jour]
     avant = [m for m in mesures if m["date"].date() < jour]

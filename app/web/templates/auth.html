@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block contenu %}
+<main class="ecran"><div class="colonne">
+<a class="marque lien-marque" href="/"><img src="/static/icone-192.png" alt="">Shifa AI</a>
+<div class="espace"></div>
+<form class="formulaire" id="f" data-api="{{ api }}" novalidate>
+{% if onglets %}
+<nav class="onglets-role"><a href="{{ onglets.patient }}"{% if not medecin %} aria-current="page"{% endif %}>Patient</a><a href="{{ onglets.medecin }}"{% if medecin %} aria-current="page"{% endif %}>Médecin</a></nav>
+{% endif %}
+<h1>{{ entete }}</h1><p>{{ sous_titre }}</p>
+<div id="champs">
+{% for nom, libelle, type, mode in champs %}
+{% if type == "checkbox" %}
+<label class="case case-accord"><input type="checkbox" id="{{ nom }}" name="{{ nom }}"><span>{{ libelle }}</span></label>
+{% else %}
+<label for="{{ nom }}">{{ libelle }}</label>
+<input class="champ" id="{{ nom }}" name="{{ nom }}" type="{{ type }}" inputmode="{{ mode }}" autocomplete="{{ autocompletion.get(nom, 'off') }}"{% if nom.startswith('pin') %} maxlength="6"{% endif %}>
+{% endif %}
+{% endfor %}
+</div>
+<div id="err" class="erreur" role="alert"></div>
+<button class="b b-plein b-large b-envoyer" type="submit">{{ bouton }}</button>
+<a class="lien" href="{{ bascule[0] }}">{{ bascule[1] }}</a>
+</form>
+<p class="note note-bas">Données fictives (hackathon). Ne saisissez aucune vraie donnée de santé.</p>
+</div></main>
+{% endblock %}
+{% block scripts %}<script src="/static/js/auth.js"></script>{% endblock %}

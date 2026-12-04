@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="bureau">
+<header class="barre"><a class="marque lien-marque" href="/"><img src="/static/icone-192.png" alt="">Shifa AI</a>
+<div class="droite"><a class="b b-petit b-doux lien-bouton" href="/medecin/connexion">Se connecter</a>
+<a class="b b-petit b-plein lien-bouton" href="/medecin/inscription">Créer un compte</a></div></header>
+<section class="bandeau"><h1>Espace médecin</h1><p>Le rapport de contrôle de vos patients, prêt avant la consultation.</p></section>
+<div class="contenu grille-medecin">
+<div class="formulaire"><h1 class="titre-carte">Ouvrir un rapport avec un code</h1>
+<p>Le patient crée ce code dans son application (onglet « Proches », « Mon médecin »). Il est valable 30 jours et le patient peut le retirer.</p>
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+<form method="post" action="/medecin/rapport"><label for="code">Code du patient</label>
+<input class="champ champ-code" id="code" name="code" autocomplete="off" required minlength="6" maxlength="20">
+<button class="b b-plein b-large b-envoyer" type="submit">Ouvrir le rapport</button></form></div>
+<div class="formulaire"><h1 class="titre-carte">Avec un compte médecin</h1>
+<p>Retrouvez tous vos patients au même endroit : chacun apparaît dès qu'il vous a donné son code.</p>
+<ul class="liste-avantages"><li>Les points à vérifier en tête de chaque rapport</li>
+<li>Le tableau des 3 jours avant le contrôle, déjà rempli</li><li>Les malaises, les prises et les questions du patient</li></ul>
+<a class="b b-plein b-large lien-bouton" href="/medecin/connexion">Se connecter</a></div>
+</div>
+<p class="note note-centre">Aucun diagnostic, aucune dose : des mesures, des événements et des comptages, chacun relié à sa source. Données fictives (hackathon).</p>
+</div>
+{% endblock %}

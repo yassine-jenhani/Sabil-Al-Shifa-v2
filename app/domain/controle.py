@@ -42,7 +42,8 @@ def grille_cycle(plan: Plan, mesures: list[dict], controle: date | None) -> dict
             col = colonne_de(m)
             if col:
                 cases[col] = {"id": m["id"], "g_l": _g(m["mg"]), "heure": m["date"].strftime("%H:%M"),
-                              "bas": niveau_hypo(m["mg"]) > 0, "papier": m.get("source_heure") == "feuille"}
+                              "bas": niveau_hypo(m["mg"]) > 0, "papier": m.get("source_heure") == "feuille",
+                              "proche": m.get("saisi_par") == "proche"}
         remplies += sum(1 for v in cases.values() if v)
         lignes.append({"date": j.isoformat(), "cases": cases})
     return {"controle": controle.isoformat() if controle else None, "colonnes": [(c, LIBELLES[c]) for c in COLONNES],
@@ -96,7 +97,8 @@ def malaises_entre_controles(plan: Plan, mesures: list[dict], aujourdhui: date) 
         if "aide_tierce" in ctx:
             raisons.append("aide d'un tiers")
         if raisons:
-            out.append({"id": m["id"], "date": m["date"].strftime("%d/%m %H:%M"), "g_l": _g(m["mg"]), "raisons": raisons})
+            out.append({"id": m["id"], "date": m["date"].strftime("%d/%m %H:%M"), "g_l": _g(m["mg"]), "raisons": raisons,
+                        "par_proche": m.get("saisi_par") == "proche"})
     return out
 
 

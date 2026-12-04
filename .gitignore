@@ -1,8 +1,10 @@
 .env
-daftari.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 vapid_prive.pem
 __pycache__/
 .pytest_cache/
-.venv/
-*.db
 .ruff_cache/
+.venv/

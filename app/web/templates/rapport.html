@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rapport Shifa AI, {{ r.nom }}</title>
+<link rel="icon" href="/static/icone-192.png">
+<link rel="stylesheet" href="/static/css/rapport.css">
+</head>
+<body data-pid="{{ r.patient_id }}">
+<header class="barre"><a class="marque" href="/"><img src="/static/icone-192.png" alt="">Shifa AI</a>
+<div class="droite">{% if retour %}<a class="bouton doux" href="{{ retour[0] }}">← {{ retour[1] }}</a> {% endif %}<button class="bouton plein" id="imprimer" type="button">Imprimer</button></div></header>
+<section class="bandeau"><h1>{{ r.nom }}</h1>
+<p>{% if r.age %}{{ r.age }} ans, {% endif %}diabète {{ r.type }}. Traitements notés par le patient : {{ r.traitements }}.</p></section>
+<main class="page">
+<p><small>Carnet de glycémie ({{ r.jours }} jours, g/L). {{ r.objectif }}</small></p>
+
+{% set d = r.dossier %}
+{% if d and d.tableau %}{% set t = d.tableau %}
+<section class="carte points"><h2>Points à vérifier</h2>
+<ul>{% for p in r.points %}<li>{{ p }}</li>{% else %}<li>Rien à signaler.</li>{% endfor %}</ul>
+<small>Comptages calculés à partir du carnet ; à interpréter par le médecin.</small></section>
+
+<section class="carte"><h2>Contrôle du {{ d.controle | jour(true) }}</h2>
+<p>Mesures du cycle : {{ t.remplies }} sur {{ t.attendues }} (g/L ; ▼ rouge : sous 0,70 ; ▲ orange : 3,00 ou plus ;
+✎ : recopiée par l'IA depuis la feuille papier, confirmée par le patient ou le proche ; • : saisie par le proche).</p>
+<table><tr><th></th>{% for _, libelle in t.colonnes %}<th>{{ libelle }}</th>{% endfor %}</tr>
+{% for j in t.jours %}<tr><th>{{ j.date | jour }}</th>
+{% for col, _ in t.colonnes %}{% set c = j.cases[col] %}
+{% if c is none %}<td class="vide">·</td>
+{% else %}{% set v = (c.g_l | fr) ~ (" ✎" if c.papier else "") ~ (" •" if c.proche else "") %}
+{% if c.bas %}<td class="bas">▼ {{ v }}</td>{% elif c.g_l >= 3.0 %}<td class="haut">▲ {{ v }}</td>{% else %}<td>{{ v }}</td>{% endif %}
+{% endif %}{% endfor %}</tr>
+{% endfor %}</table>
+
+<h3>Évolution par moment</h3>
+{% set ev = d.evolution %}
+{% if ev.lignes %}<p>Contrôle précédent : {{ ev.precedent | jour(true) }}.</p><ul>
+{% for l in ev.lignes %}<li>{{ l.libelle }} : {{ l.avant_g_l | fr }} → {{ l.maintenant_g_l | fr }} g/L
+<small>(moyennes de {{ l.nb_avant }} et {{ l.nb_maintenant }} mesure(s) ; {{ l.ids | join(", ") }})</small></li>{% endfor %}</ul>
+{% else %}<p>{{ ev.texte }}</p>{% endif %}
+
+<h3>Malaises et événements depuis le dernier contrôle</h3>
+<ul>{% for m in d.malaises %}<li>{{ m.date }} : {{ m.g_l | fr }} g/L, {{ m.raisons | join(", ") }}
+<small>({{ m.id }}{% if m.par_proche %}, saisie par le proche{% endif %})</small></li>{% else %}<li>Aucun événement noté.</li>{% endfor %}</ul>
+
+<h3>Prises déclarées par le patient ou l'aidant</h3>
+{% if d.plan_saisi_par == "proche" %}<p><small>Plan de traitement saisi par le proche à partir de l'ordonnance (confirmé par lui, pas par le patient).</small></p>{% endif %}
+{% if d.prises %}<table><tr><th>Médicament</th><th>Prévues</th><th>Déclarées prises</th><th>Non confirmées</th><th>Dernières non confirmées</th></tr>
+{% for x in d.prises %}<tr><td class="gauche">{{ x.medicament }}</td><td>{{ x.prevues }}</td><td>{{ x.declarees_prises }}</td><td>{{ x.non_confirmees }}</td>
+<td class="gauche"><small>{{ x.dernieres_non_confirmees | join(", ") or "—" }}</small></td></tr>{% endfor %}</table>
+{% else %}<p>Aucun médicament dans le plan.</p>{% endif %}
+<p><small>« Déclaré pris » n'est pas une preuve de prise ; « non confirmé » ne veut pas dire « oublié ».</small></p>
+
+<h3>{% if d.reponses_par_proche %}Réponses données par le proche avant le contrôle{% else %}Réponses du patient avant le contrôle{% endif %}</h3>
+<ul>{% for rep in d.reponses %}<li>{% if rep.reponse == "oui" %}<b>{{ rep.libelle }} : oui</b>{% else %}{{ rep.libelle }} : {{ {"non": "non", "ne_sait_pas": "ne sait pas"}[rep.reponse] }}{% endif %}</li>
+{% else %}<li>Le patient n'a pas encore répondu.</li>{% endfor %}</ul>
+
+<h3>Questions du patient pour vous</h3>
+<ul>{% for q in d.questions %}<li>{{ q.texte }} <small>({{ q.quand | jour }}{% if q.original %}, dite à voix haute : « {{ q.original }} »{% endif %}{% if q.origine == "proche" %}, posée par le proche{% endif %})</small></li>
+{% else %}<li>Aucune question.</li>{% endfor %}</ul>
+<p><small>{{ d.ramadan }}</small></p></section>
+{% endif %}
+
+<section class="carte"><h2>Observations</h2><ul>
+{% for o in r.observations %}<li><b class="g-{{ o.gravite }}">{{ {"important": "IMPORTANT", "a_discuter": "À DISCUTER", "info": "INFO"}[o.gravite] }}</b> {{ o.texte }}
+{% if o.ids %} <small>(mesures : {{ o.ids[:12] | join(", ") }}{% if o.ids | length > 12 %}…{% endif %})</small>{% endif %}
+{% if o.rappel %}<details><summary><small>Pistes d'interrogatoire</small></summary><small>{{ o.rappel }}</small></details>{% endif %}</li>
+{% else %}<li>Aucune observation.</li>{% endfor %}</ul></section>
+
+{% if question_possible %}
+<section class="carte question"><h2>Question sur le carnet</h2>
+<form id="form-question"><p><input id="q" size="50" maxlength="300" placeholder="Ex. : combien de valeurs basses cette semaine ?" aria-label="Question sur le carnet">
+<button class="bouton plein" type="submit">Demander</button></p></form><pre id="r" aria-live="polite"></pre></section>
+{% endif %}
+
+<section class="carte"><h2>Carnet</h2><p><small>Une valeur par moment et par jour (la dernière) ; le tableau du contrôle, plus haut, sépare déjeuner et dîner.</small></p>
+<table><tr><th></th>{% for m in moments %}<th>{{ m[1] }}</th>{% endfor %}</tr>
+{% for jour, vals in r.grille.items() %}<tr><th>{{ jour }}</th>
+{% for m in moments %}{% set v = vals.get(m[0]) %}
+{% if v is none %}<td></td>{% elif v < 0.70 %}<td class="bas">▼ {{ v | fr }}</td>{% elif v >= 3.0 %}<td class="haut">▲ {{ v | fr }}</td>{% else %}<td>{{ v | fr }}</td>{% endif %}
+{% endfor %}</tr>{% endfor %}</table></section>
+
+<section class="carte"><h2>Suivi médical (rappels du programme de surveillance)</h2>
+<table><tr><th>Examen</th><th>Rythme habituel</th><th>Dernière date notée</th><th>État</th></tr>
+{% for e in r.suivi %}<tr><td class="gauche">{{ e.libelle }}</td><td>{{ e.rythme }}</td><td>{{ e.dernier or "—" }}</td>
+<td class="s-{{ e.statut }}">{{ {"a_prevoir": "À prévoir", "a_renseigner": "Date non renseignée", "a_jour": "À jour"}[e.statut] }}</td></tr>{% endfor %}</table></section>
+
+<p><small>Observations calculées par des règles, avec les mesures sources. Aucun diagnostic, aucune cause, aucune dose.
+Les « pistes d'interrogatoire » sont des listes de questions, pas des constats sur ce patient. Les dates de suivi sont saisies, non vérifiées.
+Données fictives (hackathon). ▼ rouge : sous 0,70 g/L ; ▲ orange : 3,00 g/L ou plus.</small></p>
+</main>
+<script src="/static/js/rapport.js"></script>
+</body>
+</html>

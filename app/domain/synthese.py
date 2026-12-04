@@ -29,7 +29,7 @@ def rediger_synthese(faits: dict, *, appeler: Callable[[str], str], essais: int 
     for _ in range(essais):
         try:
             texte = appeler(CONSIGNE.format(faits=donnees)).strip()
-        except Exception:
+        except Exception:  # noqa: BLE001 : toute panne du modèle -> pas de synthèse (jamais un texte non vérifié)
             return None
         if chiffres_ok(texte, faits):
             return texte

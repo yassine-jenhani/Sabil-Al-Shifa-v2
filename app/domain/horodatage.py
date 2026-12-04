@@ -2,8 +2,21 @@
 Règle : le patient confirme. Par défaut : l'heure du téléphone au moment de la photo."""
 import re
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 TOLERANCE_MIN = 30
+FUSEAU = ZoneInfo("Africa/Tunis")   # l'application compte en heure locale du patient, quel que soit le serveur
+
+
+def maintenant_local() -> datetime:
+    """Heure locale du patient, sans fuseau (le serveur peut tourner en UTC)."""
+    return datetime.now(FUSEAU).replace(tzinfo=None)
+
+
+def heure_locale(dt: datetime | None) -> datetime | None:
+    """Une heure avec fuseau (envoyée par le navigateur) est ramenée à l'heure locale du patient, sans fuseau."""
+    return dt.astimezone(FUSEAU).replace(tzinfo=None) if dt is not None and dt.tzinfo is not None else dt
+
 
 def choisir_horodatage(heure_lecteur, heure_telephone, tolerance_min=TOLERANCE_MIN):
     """Retourne (datetime, source, a_confirmer, propositions)."""

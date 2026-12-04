@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="bureau">
+<header class="barre"><a class="marque lien-marque" href="/"><img src="/static/icone-192.png" alt="">Shifa AI</a>
+<div class="droite"><span id="qui"></span><button class="b b-petit b-doux" id="sortir" type="button">Se déconnecter</button></div></header>
+<section class="bandeau"><h1 id="titre">Mes patients</h1><p id="resume"></p></section>
+<div class="contenu"><div class="grille-patients" id="grille"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/medecin_tableau.js"></script>{% endblock %}

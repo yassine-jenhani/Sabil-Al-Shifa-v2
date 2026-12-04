@@ -41,7 +41,7 @@ INDEX = {nom: classe for classe, noms in NOMS.items() for nom in noms}
 
 def _normaliser(texte: str) -> list[str]:
     t = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode().lower()
-    t = re.sub(r"\d+(?:[.,]\d+)?\s*(?:mg|ui|u|g|ml|mcg|%)?(?![a-z])", " ", t)   # doses : ignorées    
+    t = re.sub(r"\d+(?:[.,]\d+)?\s*(?:mg|ui|u|g|ml|mcg|%)?(?![a-z])", " ", t)   # doses : ignorées
     return [x for x in re.split(r"[^a-z]+", t) if len(x) >= 3]
 
 

@@ -1,6 +1,28 @@
+[project]
+name = "sabil-al-shifa"
+version = "2.0.0"
+description = "Shifa AI : le carnet du diabète qui rappelle, écoute et prépare le contrôle (HackNHeal 2026, track 2)."
+requires-python = ">=3.11"
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+addopts = "-q"
 
 [tool.ruff]
 line-length = 120
+target-version = "py311"
+extend-exclude = ["app/web/static"]
+
+[tool.ruff.lint]
+# E/W/F : erreurs ; I : imports triés ; B : pièges courants ; S : sécurité (bandit) ; BLE : except trop larges ; UP : Python moderne
+select = ["E", "W", "F", "I", "B", "S", "BLE", "UP"]
+ignore = [
+    "B008",   # Depends()/File() dans les signatures : c'est l'usage FastAPI
+    "E501",   # longueur gérée par le formateur ; les textes médicaux fixes restent d'un seul tenant
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]   # assert et faux secrets dans les tests
+"scripts/**" = ["S105", "S106"]         # comptes de démo fictifs
+"app/demo.py" = ["S105", "S311"]        # données fictives reproductibles (graine fixe), code de démo affiché
