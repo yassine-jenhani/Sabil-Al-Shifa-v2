@@ -11,16 +11,34 @@ Règles :
 - Termine chaque phrase par les identifiants des mesures concernées entre crochets, par exemple [m12, m15].
 Faits : {faits}"""
 
+CLES_SANS_NOMBRES = {"id", "ids"}      # un identifiant « m12 » ne doit autoriser aucun nombre
+
+
+def _extraire(texte: str) -> set[float]:
+    return {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", texte)}
+
 
 def nombres(texte: str) -> set[float]:
-    texte = re.sub(r"\[[^\]]*\]", " ", texte)  # on retire les références [m12, m15]
-    return {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", texte)}
+    """Nombres écrits dans une synthèse, sans les références [m12, m15]."""
+    return _extraire(re.sub(r"\[[^\]]*\]", " ", texte))
+
+
+def nombres_des_faits(faits) -> set[float]:
+    """Tous les nombres des faits (valeurs, comptes, dates), sauf ceux des identifiants de mesures."""
+    if isinstance(faits, dict):
+        return set().union(*(nombres_des_faits(v) for cle, v in faits.items() if cle not in CLES_SANS_NOMBRES))
+    if isinstance(faits, list | tuple):
+        return set().union(*(nombres_des_faits(v) for v in faits))
+    if isinstance(faits, bool):
+        return set()
+    if isinstance(faits, int | float):
+        return {float(faits)}
+    return _extraire(str(faits))
 
 
 def chiffres_ok(texte: str, faits: dict) -> bool:
     """Vrai si chaque nombre écrit dans la synthèse existe dans les faits (contrôle anti-invention)."""
-    autorises = nombres(json.dumps(faits, ensure_ascii=False, default=str))
-    return nombres(texte) <= autorises
+    return nombres(texte) <= nombres_des_faits(faits)
 
 
 def rediger_synthese(faits: dict, *, appeler: Callable[[str], str], essais: int = 2) -> str | None:

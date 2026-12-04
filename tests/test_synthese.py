@@ -1,4 +1,6 @@
+from app.domain.regles import faits_periode
 from app.domain.synthese import chiffres_ok, nombres, rediger_synthese
+from tests.helpers import NOW, mk
 
 FAITS = {"nb_mesures": 3, "par_moment": {"a_jeun": {"moyenne_g_l": 1.5}}}
 
@@ -51,3 +53,12 @@ def test_rediger_synthese_en_panne_donne_none_sans_reessayer():
 
     assert rediger_synthese(FAITS, appeler=panne) is None
     assert len(appels) == 1
+
+def test_les_dates_et_valeurs_des_listes_de_faits_sont_autorisees():
+    faits = faits_periode([mk(2, 2, 8, 60, "a_jeun")], 14, NOW)
+    assert chiffres_ok("1 valeur basse à 0,6 g/L le 29/11 à 08:00 [m2].", faits)
+
+
+def test_les_identifiants_n_autorisent_aucun_nombre():
+    faits = faits_periode([mk(12, 1, 8, 100, "a_jeun")], 14, NOW)          # identifiant « m12 »
+    assert not chiffres_ok("12 mesures [m12].", faits)
