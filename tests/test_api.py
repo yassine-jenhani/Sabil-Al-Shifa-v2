@@ -245,3 +245,43 @@ def test_nombre_d_aidants_retire_le_conseil_ajouter_un_proche():
     assert codes() == ["ajouter_proche"]
     nouvel_aidant(c, pid)
     assert codes() == []
+
+def test_questions_avant_controle_listees():
+    c, _ = client()
+    j = c.get("/pre-controle/questions").json()
+    assert len(j["questions"]) == 10 and j["questions"][0]["code"] == "malaise" and j["texte"]
+
+
+def test_reponses_avant_controle():
+    c, db = client()
+    pid = semer(db, NOW)
+    assert c.put("/pre-controle/999", json={"reponses": {"malaise": "oui"}}).status_code == 404
+    assert c.put(f"/pre-controle/{pid}", json={"reponses": {"malaise": "oui"}}).status_code == 404   # pas de plan
+    c.put(f"/plan/{pid}", json={**PLAN, "controles": []})
+    assert c.put(f"/pre-controle/{pid}", json={"reponses": {"malaise": "oui"}}).status_code == 422    # pas de contrôle à venir
+    c.put(f"/plan/{pid}", json=PLAN)
+    r = c.put(f"/pre-controle/{pid}", json={"reponses": {"malaise": "oui", "vue": "non"}}).json()
+    assert r["ok"] and r["controle"] == PLAN["controles"][0]
+    assert c.get(f"/aujourdhui/{pid}").json()["reponses_deja"] == {"malaise": "oui", "vue": "non"}
+
+
+def test_reponses_refusees_si_invalides():
+    c, db = client()
+    pid = semer(db, NOW)
+    c.put(f"/plan/{pid}", json=PLAN)
+    assert c.put(f"/pre-controle/{pid}", json={"reponses": {"inconnue": "oui"}}).status_code == 422
+    assert c.put(f"/pre-controle/{pid}", json={"reponses": {"malaise": "peut-etre"}}).status_code == 422
+    assert c.put(f"/pre-controle/{pid}", json={"reponses": {}}).status_code == 422
+
+
+def test_controle_sans_plan_et_avec_plan():
+    c, db = client()
+    pid = semer(db, NOW)
+    assert c.get("/controle/999").status_code == 404
+    j = c.get(f"/controle/{pid}").json()
+    assert j["controle"] is None and j["tableau"] is None
+    c.put(f"/plan/{pid}", json=PLAN)
+    c.put(f"/pre-controle/{pid}", json={"reponses": {"malaise": "non"}})
+    j = c.get(f"/controle/{pid}").json()
+    assert j["controle"] == PLAN["controles"][0] and j["tableau"] is not None
+    assert len(j["reponses"]) == 1 and j["questions"] == []
