@@ -11,6 +11,13 @@ from app.domain.plan import lire_cle_prise
 from app.repository import noter_prise
 from app.schemas.plan import PlanIn, PriseStatutIn
 
+from datetime import date
+
+from app.domain.encouragements import MESSAGES, VALIDE_PAR, choisir
+from app.domain.plan import TEXTE_PLAN, TEXTE_RAMADAN, Plan, Prise, lire_cle_prise, rappels_du_jour, verifier
+from app.domain.suivi import etat_suivi
+from app.repository import enregistrer_plan, mesures_de, noter_prise, plan_de, prenom_de, prises_de, suivi_de
+
 router = APIRouter(tags=["plan"])
 
 
@@ -51,3 +58,22 @@ def noter_une_prise(pid: int, corps: PriseStatutIn, db: Db, maintenant: Maintena
         raise HTTPException(422, "Prise dans le futur")
     noter_prise(db, pid, corps.cle, corps.statut, corps.par, maintenant())
     return {"ok": True}
+
+@router.get("/aujourdhui/{pid}")
+def aujourdhui(pid: int, db: Db, maintenant: Maintenant, jour: date | None = None) -> dict[str, Any]:
+    profil = profil_ou_404(db, pid)
+    plan = plan_de(db, pid) or Plan()
+    now = maintenant()
+    jour = jour or now.date()
+    mesures, faites = mesures_de(db, pid), prises_de(db, pid)
+    suivi = etat_suivi(suivi_de(db, pid), profil.type_diabete, jour)
+    code = choisir(plan, jour, mesures, faites)
+    controle = plan.prochain_controle(jour)
+    return {"jour": jour.isoformat(), "aujourdhui": now.date().isoformat(), "prenom": prenom_de(db, pid),
+            "controle": controle.isoformat() if controle else None,
+            "rappels": rappels_du_jour(plan, jour, mesures, faites, suivi, maintenant=now),
+            "encouragement": {"code": code, **MESSAGES[code], "valide_par": VALIDE_PAR} if code else None,
+            "questions_avant_controle": controle is not None and 0 <= (controle - jour).days <= 1,
+            "reponses_deja": {},                                  # 13b : table reponse_controle
+            "ramadan": TEXTE_RAMADAN[plan.ramadan], "avertissement": TEXTE_PLAN,
+            "personnalisation": profil.personnalisation(now.year, 0)}   # 13b : vrai nombre d'aidants
