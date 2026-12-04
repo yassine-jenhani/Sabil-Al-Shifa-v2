@@ -32,3 +32,11 @@ def test_fichier_absent_ou_casse_ne_relit_rien(tmp_path):
     casse = tmp_path / "casse.json"
     casse.write_text("{ pas du json", encoding="utf-8")
     assert charger_relectures(casse, CODES) == {}
+
+def test_fichier_mal_forme_ne_fait_pas_planter(tmp_path):
+    bon = {"relu_par": "Dr X", "date": "01/01/2026"}
+    assert charger_relectures(ecrire(tmp_path, [1, 2]), CODES) == {}                       # racine : une liste
+    assert charger_relectures(ecrire(tmp_path, {"ramadan": None, "sport": bon}), CODES) == {"sport": "Dr X, le 01/01/2026"}
+    assert charger_relectures(ecrire(tmp_path, {"ramadan": {"relu_par": 12, "date": "05/12/2026"}}), CODES) == {}
+    espaces = {"ramadan": {"relu_par": "  Dr Ben Ali ", "date": " 05/12/2026 "}}
+    assert charger_relectures(ecrire(tmp_path, espaces), CODES) == {"ramadan": "Dr Ben Ali, le 05/12/2026"}

@@ -11,5 +11,13 @@ def charger_relectures(chemin: Path, codes: Collection[str]) -> dict[str, str]:
         brut = json.loads(chemin.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return {c: f"{v['relu_par']}, le {v['date']}" for c, v in brut.items()
-            if c in codes and v.get("relu_par", "").strip() and v.get("date", "").strip()}
+    if not isinstance(brut, dict):
+        return {}
+    relues = {}
+    for code, entree in brut.items():
+        if code not in codes or not isinstance(entree, dict):
+            continue
+        par, jour = entree.get("relu_par"), entree.get("date")
+        if isinstance(par, str) and isinstance(jour, str) and par.strip() and jour.strip():
+            relues[code] = f"{par.strip()}, le {jour.strip()}"
+    return relues
