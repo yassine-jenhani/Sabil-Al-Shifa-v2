@@ -2,7 +2,6 @@
 L'IA ne voit jamais les mesures et n'écrit jamais la réponse."""
 import logging
 import re
-import unicodedata
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from statistics import mean
@@ -10,6 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.domain.texte import sans_accents
 from app.domain.formats import g_l as _g
 from app.domain.regles import niveau_hypo
 
@@ -39,10 +39,8 @@ INTERDITS = re.compile(r"\b(dose|doses|unite|unites d insuline|augmenter|diminue
                        r"prevoir|demain|risque|cause|maladie)\b")
 
 
-def normaliser(t):
-    t = unicodedata.normalize("NFD", t.lower())
-    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^a-z0-9 ]", " ", t).replace("  ", " ")
+def normaliser(t: str) -> str:
+    return re.sub(r"[^a-z0-9 ]", " ", sans_accents(t)).replace("  ", " ")
 
 
 def comprendre(texte: str, appeler_modele: Callable[[str], Question | dict]) -> Question:

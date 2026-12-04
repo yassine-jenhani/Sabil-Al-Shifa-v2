@@ -7,13 +7,14 @@ Ce module ne fait ni appel réseau ni lecture de fichier : le choix du modèle e
 sont fournis par l'appelant."""
 import logging
 import re
-import unicodedata
 from collections.abc import Callable, Mapping
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from app.domain.messages_fixes import SAMU
+from app.domain.texte import sans_accents
+
 
 journal = logging.getLogger("daftari")
 A_RELIRE = "à compléter (relecture par un médecin)"
@@ -91,12 +92,8 @@ class ChoixFiche(BaseModel):
     fiche: Literal[CODES + ("aucune",)] = Field(description="La fiche qui répond à la question, ou 'aucune' si aucune ne "
                                                             "répond exactement. Ne force jamais un choix.")
 
-
 def _norm(t: str | None) -> str:
-    t = unicodedata.normalize("NFD", (t or "").lower())
-    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^\w ]", " ", t)
-
+    return re.sub(r"[^\w ]", " ", sans_accents(t))
 
 def par_mots_cles(question: str) -> str:
     q = _norm(question)

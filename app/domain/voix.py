@@ -4,7 +4,7 @@ Le modèle écoute un court message vocal et remplit un schéma : transcription,
 santé. Le patient confirme ce qui a été compris. Les signes de gravité sont repérés par une règle Python sur la
 traduction, qui affiche un texte FIXE (jamais un texte de l'IA)."""
 import re
-import unicodedata
+from app.domain.texte import sans_accents as _norm
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -36,11 +36,6 @@ SIGNES_GRAVES = re.compile(r"(respir|souffle|etouff|poitrine|perd\w* connaissanc
                            r"ne (peu[tx]|arrive) (pas|plus) (a )?(parler|avaler|bouger)|vomi)")
 TEXTE_SIGNES_GRAVES = ("Vous décrivez des signes qui peuvent être graves. Si vous respirez mal, avez mal à la poitrine, "
                        "vomissez, ou si quelqu'un perd connaissance : n'attendez pas, " + SAMU + ".")
-
-
-def _norm(t: str | None) -> str:
-    t = unicodedata.normalize("NFD", (t or "").lower())
-    return "".join(c for c in t if unicodedata.category(c) != "Mn")
 
 
 def interpreter(v: VoixComprise) -> dict:
