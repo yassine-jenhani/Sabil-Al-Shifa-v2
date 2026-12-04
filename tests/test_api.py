@@ -285,3 +285,20 @@ def test_controle_sans_plan_et_avec_plan():
     j = c.get(f"/controle/{pid}").json()
     assert j["controle"] == PLAN["controles"][0] and j["tableau"] is not None
     assert len(j["reponses"]) == 1 and j["questions"] == []
+
+def test_question_du_patient_enregistree_et_montree_au_controle():
+    c, db = client()
+    pid = semer(db, NOW)
+    r = c.post(f"/questions-patient/{pid}", json={"texte": "  Puis-je manger des dattes ?  "}).json()
+    assert r["ok"] and r["id"] and r["message"]
+    q = c.get(f"/controle/{pid}").json()["questions"]
+    assert [x["texte"] for x in q] == ["Puis-je manger des dattes ?"] and q[0]["origine"] == "texte"
+
+
+def test_question_du_patient_refusee_si_invalide():
+    c, db = client()
+    pid = semer(db, NOW)
+    assert c.post("/questions-patient/999", json={"texte": "Bonjour"}).status_code == 404
+    assert c.post(f"/questions-patient/{pid}", json={"texte": ""}).status_code == 422
+    assert c.post(f"/questions-patient/{pid}", json={"texte": "   "}).status_code == 422
+    assert c.get(f"/controle/{pid}").json()["questions"] == []
