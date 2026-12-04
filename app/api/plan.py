@@ -10,13 +10,12 @@ from app.repository import enregistrer_plan, plan_de
 from app.domain.plan import lire_cle_prise
 from app.repository import noter_prise
 from app.schemas.plan import PlanIn, PriseStatutIn
-
-from datetime import date
+from datetime import date, datetime
 
 from app.domain.encouragements import MESSAGES, VALIDE_PAR, choisir
 from app.domain.plan import TEXTE_PLAN, TEXTE_RAMADAN, Plan, Prise, lire_cle_prise, rappels_du_jour, verifier
 from app.domain.suivi import etat_suivi
-from app.repository import enregistrer_plan, mesures_de, noter_prise, plan_de, prenom_de, prises_de, suivi_de
+from app.repository import enregistrer_plan, mesures_de, noter_prise, plan_de, prenom_de, prises_de, suivi_de, aidants_de, reponses_de
 
 router = APIRouter(tags=["plan"])
 
@@ -74,6 +73,23 @@ def aujourdhui(pid: int, db: Db, maintenant: Maintenant, jour: date | None = Non
             "rappels": rappels_du_jour(plan, jour, mesures, faites, suivi, maintenant=now),
             "encouragement": {"code": code, **MESSAGES[code], "valide_par": VALIDE_PAR} if code else None,
             "questions_avant_controle": controle is not None and 0 <= (controle - jour).days <= 1,
-            "reponses_deja": {},                                  # 13b : table reponse_controle
-            "ramadan": TEXTE_RAMADAN[plan.ramadan], "avertissement": TEXTE_PLAN,
-            "personnalisation": profil.personnalisation(now.year, 0)}   # 13b : vrai nombre d'aidants
+            "reponses_deja": reponses_de(db, pid, controle),
++            "ramadan": TEXTE_RAMADAN[plan.ramadan], "avertissement": TEXTE_PLAN,
+            "personnalisation": profil.personnalisation(now.year, sum(a["actif"] for a in aidants_de(db, pid)))}
+
+def enregistrer_prise(db, pid: int, cle: str, statut: str, par: str, maintenant: datetime) -> None:
+    plan = plan_de(db, pid)
+    if plan is None:
+        raise HTTPException(404, "Aucun plan enregistré pour ce patient")
+    lu = lire_cle_prise(plan, cle)
+    if lu is None:
+        raise HTTPException(422, "Cette prise ne figure pas dans le plan")
+    if lu[1] > maintenant.date():
+        raise HTTPException(422, "Prise dans le futur")
+    noter_prise(db, pid, cle, statut, par, maintenant)
+
+@router.post("/prises/{pid}")
+def noter_une_prise(pid: int, corps: PriseStatutIn, db: Db, maintenant: Maintenant) -> dict[str, bool]:
+    profil_ou_404(db, pid)
+    enregistrer_prise(db, pid, corps.cle, corps.statut, corps.par, maintenant())
+    return {"ok": True}

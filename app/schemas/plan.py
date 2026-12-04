@@ -28,3 +28,15 @@ class PriseStatutIn(BaseModel):
     cle: str = Field(min_length=1, max_length=80)
     statut: str = Field(min_length=1, max_length=20)
     par: str = Field(default="patient", max_length=20)
+
+class AidantIn(BaseModel):
+    nom: str = Field(min_length=1, max_length=60)
+
+
+class CodeAidantIn(BaseModel):
+    code: str = Field(min_length=1, max_length=80)
+
+
+class PriseAidantIn(CodeAidantIn):
+    cle: str = Field(min_length=1, max_length=80)
+    statut: Literal["pris", "pas_encore"]

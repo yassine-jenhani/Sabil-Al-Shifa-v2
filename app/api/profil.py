@@ -7,7 +7,7 @@ from app.deps import Db, Maintenant, profil_ou_404
 from app.domain.medicaments import profil_depuis_noms
 from app.domain.profil import Profil
 from app.domain.suivi import etat_suivi
-from app.repository import mettre_a_jour_profil, noter_suivi, suivi_de, unite_de
+from app.repository import mettre_a_jour_profil, noter_suivi, suivi_de, unite_de, aidants_de
 from app.schemas.profil import NomsIn, ProfilIn, SuiviIn
 
 router = APIRouter(tags=["profil"])
@@ -24,7 +24,7 @@ def _vue(db, pid: int, profil: Profil, annee: int) -> dict[str, Any]:
             "vit_seul": profil.vit_seul,
             "affichage": profil.affichage,
             "unite": unite_de(db, pid),
-            "personnalisation": profil.personnalisation(annee, 0)}     # 0 aidant tant que les aidants ne sont pas portés
+            "personnalisation": profil.personnalisation(annee, sum(a["actif"] for a in aidants_de(db, pid)))}
 
 
 @router.get("/profil/{pid}")

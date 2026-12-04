@@ -48,6 +48,23 @@ CREATE TABLE IF NOT EXISTS contexte (
   mesure_id INTEGER NOT NULL REFERENCES mesure(id),
   code TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS aidant (
+  id INTEGER PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patient(id),
+  nom TEXT,
+  empreinte TEXT NOT NULL UNIQUE,
+  cree TEXT,
+  actif INTEGER NOT NULL DEFAULT 1,
+  role TEXT NOT NULL DEFAULT 'aidant',
+  expire TEXT
+);
+CREATE TABLE IF NOT EXISTS reponse_controle (
+  patient_id INTEGER NOT NULL REFERENCES patient(id),
+  controle TEXT NOT NULL,
+  code TEXT NOT NULL,
+  reponse TEXT NOT NULL,
+  PRIMARY KEY (patient_id, controle, code)
+);
 CREATE TABLE IF NOT EXISTS suivi (
   patient_id INTEGER NOT NULL REFERENCES patient(id),
   element TEXT NOT NULL,
