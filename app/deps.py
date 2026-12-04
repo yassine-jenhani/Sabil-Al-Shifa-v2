@@ -51,3 +51,9 @@ def profil_ou_404(db: sqlite3.Connection, patient_id: int) -> Profil:
     if profil is None:
         raise HTTPException(404, "Patient inconnu")
     return profil
+
+def get_relectures(request: Request) -> Callable[[], dict[str, str]]:
+    return request.app.state.relectures
+
+
+Relectures = Annotated[Callable[[], dict[str, str]], Depends(get_relectures)]
