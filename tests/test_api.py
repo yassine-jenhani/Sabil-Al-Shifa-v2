@@ -9,6 +9,7 @@ from app.domain.lecture import Lecture
 from app.main import creer_app
 from app.domain.carnet_repond import Question
 from app.repository.demo import semer
+from datetime import timedelta
 
 NOW = datetime(2026, 12, 1, 20, 0)
 
@@ -85,3 +86,46 @@ def test_classer_medicaments_rend_les_inconnus():
     j = c.post("/medicaments/classer", json={"noms": ["xyzzy"]}).json()
     assert "xyzzy" in j["inconnus"] and j["reconnus"] == []
     assert c.post("/medicaments/classer", json={"noms": []}).status_code == 422
+
+PLAN = {"prises": [{"code": "insuline_soir", "medicament": "Lantus", "heures": ["20:00"],
+                    "consigne": "10 unités le soir"}],
+        "controles": [(NOW + timedelta(days=10)).date().isoformat()]}
+
+
+def test_plan_patient_inconnu_et_plan_absent():
+    c, db = client()
+    assert c.put("/plan/999", json=PLAN).status_code == 404
+    assert c.get("/plan/999").status_code == 404
+    pid = semer(db, NOW)
+    assert c.get(f"/plan/{pid}").status_code == 404          # patient connu, pas encore de plan
+
+
+def test_plan_enregistre_et_relu():
+    c, db = client()
+    pid = semer(db, NOW)
+    r = c.put(f"/plan/{pid}", json=PLAN).json()
+    assert r["ok"] and r["avertissement"]
+    j = c.get(f"/plan/{pid}").json()
+    assert j["prises"][0]["code"] == "insuline_soir" and j["depuis"] == NOW.date().isoformat()
+    assert c.put(f"/plan/{pid}", json=j).status_code == 200  # le front renvoie ce que GET a rendu
+
+
+def test_plan_garde_la_date_de_saisie_initiale():
+    c, db = client()
+    pid = semer(db, NOW)
+    c.put(f"/plan/{pid}", json=PLAN)
+    c.app.state.maintenant = lambda: NOW + timedelta(days=3)
+    c.put(f"/plan/{pid}", json=PLAN)
+    assert c.get(f"/plan/{pid}").json()["depuis"] == NOW.date().isoformat()
+
+
+def test_plan_mal_forme_refuse():
+    c, db = client()
+    pid = semer(db, NOW)
+    mauvaise_heure = {"prises": [{"code": "x", "medicament": "Y", "heures": ["8h"]}]}
+    doublon = {"prises": [{"code": "a", "medicament": "X", "heures": ["08:00"]},
+                          {"code": "a", "medicament": "Y", "heures": ["09:00"]}]}
+    assert c.put(f"/plan/{pid}", json=mauvaise_heure).status_code == 422
+    assert c.put(f"/plan/{pid}", json=doublon).status_code == 422
+    assert c.put(f"/plan/{pid}", json={"jours_cycle": 9}).status_code == 422
+    assert c.get(f"/plan/{pid}").status_code == 404          # rien n'a été enregistré
