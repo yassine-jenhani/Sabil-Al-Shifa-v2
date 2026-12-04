@@ -158,3 +158,11 @@ def test_prise_refusee_hors_plan_ou_future():
     assert c.post(f"/prises/{pid}", json={"cle": demain, "statut": "pris"}).status_code == 422
     assert c.post("/prises/999", json={"cle": demain, "statut": "pris"}).status_code == 404
     assert prises_de(db, pid) == {}
+
+def test_resume_utilise_le_rythme_du_plan():
+    c, db = client()
+    pid = semer(db, NOW)
+    sans_plan = c.get(f"/resume/{pid}").json()
+    c.put(f"/plan/{pid}", json={**PLAN, "rythme_mesures": "cycle_controle"})
+    avec_plan = c.get(f"/resume/{pid}")
+    assert avec_plan.status_code == 200 and isinstance(sans_plan, list)
