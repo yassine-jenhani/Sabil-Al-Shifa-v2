@@ -1,6 +1,21 @@
-"""from app.domain.carnet_repond import Question
-from app.repository import db as base
-from app.main import creer_app, TAILLE_MAX   # or app.api.* depending on where you put the routes
-from app.services.lecture import Lecture      # wherever you place lecture.py
-from scripts.seed import semer                # or move semer into app/repository/seed.py """
+"""Tests de l'API avec un FAUX modèle : aucune clé, aucun réseau."""
+from datetime import datetime
 
+from fastapi.testclient import TestClient
+
+from app import repository as base
+from app.config import TAILLE_MAX
+from app.domain.lecture import Lecture
+from app.main import creer_app
+
+NOW = datetime(2026, 12, 1, 20, 0)
+
+
+def client(lire=None):
+    db = base.connexion(":memory:")
+    lire = lire or (lambda img, mime: Lecture(lisible=True, valeur=0.62, unite="g/L", confiance="haute"))
+    return TestClient(creer_app(db, lire=lire, maintenant=lambda: NOW)), db
+
+
+def photo():
+    return {"photo": ("lecteur.jpg", b"fake-bytes", "image/jpeg")}
