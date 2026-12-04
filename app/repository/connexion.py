@@ -21,6 +21,14 @@ CREATE TABLE IF NOT EXISTS patient (
   vit_seul INTEGER NOT NULL DEFAULT 0,
   affichage TEXT NOT NULL DEFAULT 'auto'
 );
+CREATE TABLE IF NOT EXISTS prise (
+  patient_id INTEGER NOT NULL REFERENCES patient(id),
+  cle TEXT NOT NULL,
+  statut TEXT NOT NULL,
+  par TEXT,
+  quand TEXT,
+  PRIMARY KEY (patient_id, cle)
+);
 CREATE TABLE IF NOT EXISTS plan (
   patient_id INTEGER PRIMARY KEY REFERENCES patient(id),
   json TEXT NOT NULL

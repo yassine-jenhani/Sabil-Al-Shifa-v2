@@ -23,3 +23,8 @@ class PlanIn(BaseModel):
     rythme_mesures: str = "cycle_controle"
     ramadan: str = "non_discute"
     delai_aidant_min: int = Field(default=60, ge=0, le=720)
+
+class PriseStatutIn(BaseModel):
+    cle: str = Field(min_length=1, max_length=80)
+    statut: str = Field(min_length=1, max_length=20)
+    par: str = Field(default="patient", max_length=20)
