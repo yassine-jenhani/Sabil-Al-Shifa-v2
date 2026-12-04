@@ -199,3 +199,49 @@ def test_aujourdhui_veille_de_controle():
     c.put(f"/plan/{pid}", json={**PLAN, "controles": [demain]})
     j = c.get(f"/aujourdhui/{pid}").json()
     assert j["controle"] == demain and j["questions_avant_controle"] is True
+
+def nouvel_aidant(c, pid, nom="Sara"):
+    return c.post(f"/aidants/{pid}", json={"nom": nom}).json()
+
+
+def test_aidant_code_affiche_une_fois_et_liste_sans_secret():
+    c, db = client()
+    pid = semer(db, NOW)
+    a = nouvel_aidant(c, pid)
+    assert a["code"] and a["avertissement"]
+    liste = c.get(f"/aidants/{pid}").json()
+    assert [x["nom"] for x in liste] == ["Sara"] and a["code"] not in str(liste) and "empreinte" not in str(liste)
+    assert c.post("/aidants/999", json={"nom": "X"}).status_code == 404
+
+
+def test_aidant_alertes_et_revocation():
+    c, db = client()
+    pid = semer(db, NOW)
+    a = nouvel_aidant(c, pid)
+    j = c.post("/aidant/alertes", json={"code": a["code"]}).json()
+    assert "alertes" in j and "rappels" in j and j["patient"]
+    assert c.post("/aidant/alertes", json={"code": "faux"}).status_code == 403
+    assert c.post(f"/aidants/{pid}/{a['id']}/revoquer").json() == {"ok": True}
+    assert c.post("/aidant/alertes", json={"code": a["code"]}).status_code == 403
+    assert c.post(f"/aidants/{pid}/999/revoquer").status_code == 404
+
+
+def test_aidant_confirme_une_prise():
+    c, db = client()
+    pid = semer(db, NOW)
+    c.put(f"/plan/{pid}", json=PLAN)
+    a = nouvel_aidant(c, pid)
+    cle = cle_du_jour(NOW.date())
+    assert c.post("/aidant/prise", json={"code": a["code"], "cle": cle, "statut": "pris"}).json() == {"ok": True}
+    assert prises_de(db, pid) == {cle: "pris"}
+    assert c.post("/aidant/prise", json={"code": "faux", "cle": cle, "statut": "pris"}).status_code == 403
+
+
+def test_nombre_d_aidants_retire_le_conseil_ajouter_un_proche():
+    c, db = client()
+    pid = semer(db, NOW)
+    c.put(f"/profil/{pid}", json={"vit_seul": True, "annee_naissance": NOW.year - 40})
+    codes = lambda: [x["code"] for x in c.get(f"/profil/{pid}").json()["personnalisation"]["conseils"]]
+    assert codes() == ["ajouter_proche"]
+    nouvel_aidant(c, pid)
+    assert codes() == []
