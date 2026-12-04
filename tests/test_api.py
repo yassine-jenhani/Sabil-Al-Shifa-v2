@@ -6,20 +6,21 @@ from fastapi.testclient import TestClient
 from app import repository as base
 from app.config import TAILLE_MAX
 from app.domain.lecture import Lecture
+from app.domain.fiches import FICHES
 from app.main import creer_app
 from app.domain.carnet_repond import Question
 from app.repository.demo import semer
 from datetime import timedelta
 
-from app.repository.plans import prises_de
-
+from app.repository import mesures_de, prises_de
 NOW = datetime(2026, 12, 1, 20, 0)
 
 
-def client(lire=None, modele=None, modele_texte=None):
+def client(lire=None, modele=None, modele_texte=None, relectures=None):
     db = base.connexion(":memory:")
     lire = lire or (lambda img, mime: Lecture(lisible=True, valeur=0.62, unite="g/L", confiance="haute"))
-    app = creer_app(db, lire=lire, modele=modele, modele_texte=modele_texte, maintenant=lambda: NOW)
+    app = creer_app(db, lire=lire, modele=modele, modele_texte=modele_texte, relectures=relectures,
+                    maintenant=lambda: NOW)
     return TestClient(app), db
 
 def photo():
@@ -292,8 +293,7 @@ def test_question_du_patient_enregistree_et_montree_au_controle():
     r = c.post(f"/questions-patient/{pid}", json={"texte": "  Puis-je manger des dattes ?  "}).json()
     assert r["ok"] and r["id"] and r["message"]
     q = c.get(f"/controle/{pid}").json()["questions"]
-    assert [x["texte"] for x in q] == ["Puis-je manger des dattes ?"] and q[0]["origine"] == "texte"
-
+    assert [x["texte"] for x in q] == ["Puis-je manger des dattes ?"] and q[0]["origine"] == "ecrit"
 
 def test_question_du_patient_refusee_si_invalide():
     c, db = client()
@@ -302,3 +302,37 @@ def test_question_du_patient_refusee_si_invalide():
     assert c.post(f"/questions-patient/{pid}", json={"texte": ""}).status_code == 422
     assert c.post(f"/questions-patient/{pid}", json={"texte": "   "}).status_code == 422
     assert c.get(f"/controle/{pid}").json()["questions"] == []
+
+def test_fiches_non_relues_par_defaut_puis_relue():
+    c, _ = client()
+    liste = c.get("/fiches").json()
+    assert [f["code"] for f in liste] == list(FICHES) and not any(f["relue"] for f in liste)
+    code = liste[0]["code"]
+    c2, _ = client(relectures=lambda: {code: "Dr X, le 01/12/2026"})
+    j = {f["code"]: f for f in c2.get("/fiches").json()}
+    assert j[code]["relue"] is True and j[code]["valide_par"] == "Dr X, le 01/12/2026"
+
+
+def test_feuille_enregistre_les_lignes_valides():
+    c, db = client()
+    pid = semer(db, NOW)
+    avant = len(mesures_de(db, pid))
+    jour = (NOW - timedelta(days=60)).date().isoformat()
+    corps = {"lignes": [{"jour": jour, "colonne": "a_jeun", "g_l": 0.95},
+                        {"jour": jour, "colonne": "avant_diner", "g_l": 0.1},                       # 10 mg/dL : refusée
+                        {"jour": (NOW + timedelta(days=1)).date().isoformat(), "colonne": "a_jeun", "g_l": 1.0}]}   # futur
+    j = c.post(f"/papier/feuille/{pid}/enregistrer", json=corps).json()
+    assert j["ok"] and len(j["ajoutees"]) == 1 and len(j["ignorees"]) == 2
+    assert len(mesures_de(db, pid)) == avant + 1
+    j2 = c.post(f"/papier/feuille/{pid}/enregistrer", json={"lignes": corps["lignes"][:1]}).json()
+    assert j2["ajoutees"] == [] and len(j2["ignorees"]) == 1                                        # déjà saisie
+
+
+def test_feuille_refusee_si_invalide():
+    c, db = client()
+    pid = semer(db, NOW)
+    ligne = {"jour": NOW.date().isoformat(), "colonne": "a_jeun", "g_l": 1.0}
+    assert c.post("/papier/feuille/999/enregistrer", json={"lignes": [ligne]}).status_code == 404
+    assert c.post(f"/papier/feuille/{pid}/enregistrer", json={"lignes": []}).status_code == 422
+    assert c.post(f"/papier/feuille/{pid}/enregistrer",
+                  json={"lignes": [{**ligne, "colonne": "minuit"}]}).status_code == 422
