@@ -1,0 +1,35 @@
+"""Dépendances FastAPI : la base, l'horloge et le lecteur de photo viennent de app.state (injectés par creer_app)."""
+import sqlite3
+from collections.abc import Callable
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import Depends, HTTPException, Request
+
+from app.domain.profil import Profil
+from app.repository import profil_de
+from app.services.lecture import Lecteur
+
+
+def get_db(request: Request) -> sqlite3.Connection:
+    return request.app.state.db
+
+
+def get_maintenant(request: Request) -> Callable[[], datetime]:
+    return request.app.state.maintenant
+
+
+def get_lecteur(request: Request) -> Lecteur:
+    return request.app.state.lire
+
+
+Db = Annotated[sqlite3.Connection, Depends(get_db)]
+Maintenant = Annotated[Callable[[], datetime], Depends(get_maintenant)]
+LecteurPhoto = Annotated[Lecteur, Depends(get_lecteur)]
+
+
+def profil_ou_404(db: sqlite3.Connection, patient_id: int) -> Profil:
+    profil = profil_de(db, patient_id)
+    if profil is None:
+        raise HTTPException(404, "Patient inconnu")
+    return profil
