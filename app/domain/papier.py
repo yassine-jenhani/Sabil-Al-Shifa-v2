@@ -51,40 +51,50 @@ class OrdonnanceLue(BaseModel):
     probleme: str | None = None
 
 
-# ---------- Règles Python ----------
-def date_passee(texte: str, aujourdhui: date) -> date | None:
+_DATE_ECRITE = re.compile(r"(\d{1,2})\s*[/.\-]\s*(\d{1,2})(?:\s*[/.\-]\s*(\d{2,4}))?")
+
+
+def _lire_date(texte: str | None) -> tuple[int, int, int | None] | None:
+    """'30/11' -> (30, 11, None) ; '30/11/25' -> (30, 11, 2025). None si aucune date n'est reconnue."""
+    m = _DATE_ECRITE.search(texte or "")
+    if not m:
+        return None
+    annee = int(m.group(3)) if m.group(3) else None
+    if annee is not None and annee < 100:
+        annee += 2000
+    return int(m.group(1)), int(m.group(2)), annee
+
+
+def date_passee(texte: str | None, aujourdhui: date) -> date | None:
     """'30/11' -> la date passée (ou du jour) la plus proche ; None si illisible."""
-    m = re.search(r"(\d{1,2})\s*[/.\-]\s*(\d{1,2})(?:\s*[/.\-]\s*(\d{2,4}))?", texte or "")
-    if not m:
+    lu = _lire_date(texte)
+    if lu is None:
         return None
-    j, mo = int(m.group(1)), int(m.group(2))
+    jour, mois, annee = lu
     try:
-        if m.group(3):
-            a = int(m.group(3))
-            d = date(a + 2000 if a < 100 else a, mo, j)
+        if annee is not None:
+            d = date(annee, mois, jour)
             return d if d <= aujourdhui else None
-        d = date(aujourdhui.year, mo, j)
-        return d if d <= aujourdhui else date(aujourdhui.year - 1, mo, j)
+        d = date(aujourdhui.year, mois, jour)
+        return d if d <= aujourdhui else date(aujourdhui.year - 1, mois, jour)
     except ValueError:
         return None
 
 
-def date_future(texte: str, aujourdhui: date) -> date | None:
+def date_future(texte: str | None, aujourdhui: date) -> date | None:
     """Date du prochain contrôle : la date à venir (ou du jour) la plus proche ; None si illisible."""
-    m = re.search(r"(\d{1,2})\s*[/.\-]\s*(\d{1,2})(?:\s*[/.\-]\s*(\d{2,4}))?", texte or "")
-    if not m:
+    lu = _lire_date(texte)
+    if lu is None:
         return None
-    j, mo = int(m.group(1)), int(m.group(2))
+    jour, mois, annee = lu
     try:
-        if m.group(3):
-            a = int(m.group(3))
-            d = date(a + 2000 if a < 100 else a, mo, j)
+        if annee is not None:
+            d = date(annee, mois, jour)
             return d if d >= aujourdhui else None
-        d = date(aujourdhui.year, mo, j)
-        return d if d >= aujourdhui else date(aujourdhui.year + 1, mo, j)
+        d = date(aujourdhui.year, mois, jour)
+        return d if d >= aujourdhui else date(aujourdhui.year + 1, mois, jour)
     except ValueError:
         return None
-
 
 def valeur(texte: str) -> float | None:
     t = (texte or "").strip().replace(",", ".").replace(" ", "")
