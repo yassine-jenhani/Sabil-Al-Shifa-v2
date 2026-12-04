@@ -1,4 +1,4 @@
-"""Questions d'avant contrôle et dossier du contrôle (ce que voit le médecin)."""
+"""Questions d'avant contrôle, questions du patient et dossier du contrôle (ce que voit le médecin)."""
 from datetime import datetime
 from typing import Any
 
@@ -9,8 +9,10 @@ from app.domain.controle import (QUESTIONS, TEXTE_QUESTIONNAIRE, evolution, gril
                                  malaises_entre_controles, observance, reponses_lisibles)
 from app.domain.plan import TEXTE_RAMADAN, Plan
 from app.domain.suivi import etat_suivi
-from app.repository import mesures_de, noter_reponses, plan_de, prises_de, reponses_de, suivi_de
+from app.repository import (ajouter_question, mesures_de, noter_reponses, plan_de, prises_de, questions_de,
+                            reponses_de, suivi_de)
 from app.schemas.plan import ReponsesIn
+from app.schemas.question import QuestionPatientIn
 
 router = APIRouter(tags=["controle"])
 
@@ -28,7 +30,7 @@ def dossier_controle(db, pid: int, now: datetime) -> dict[str, Any]:
             "malaises": malaises_entre_controles(plan, mesures, jour),
             "prises": observance(plan, faites, jour, now),
             "reponses": reponses_lisibles(reponses_de(db, pid, controle)),
-            "questions": [],                      # 13c : table question_patient
+            "questions": questions_de(db, pid, plan.controle_precedent(controle) if controle else None),
             "suivi": etat_suivi(suivi_de(db, pid), profil.type_diabete, jour),
             "ramadan": TEXTE_RAMADAN[plan.ramadan]}
 
@@ -54,3 +56,12 @@ def reponses_avant_controle(pid: int, corps: ReponsesIn, db: Db, maintenant: Mai
 @router.get("/controle/{pid}")
 def le_controle(pid: int, db: Db, maintenant: Maintenant) -> dict[str, Any]:
     return dossier_controle(db, pid, maintenant())
+
+@router.post("/questions-patient/{pid}")
+def question_du_patient(pid: int, corps: QuestionPatientIn, db: Db, maintenant: Maintenant) -> dict[str, Any]:
+    profil_ou_404(db, pid)
+    texte = corps.texte.strip()
+    if not texte:
+        raise HTTPException(422, "Question vide")
+    qid = ajouter_question(db, pid, texte, corps.original, corps.origine, maintenant())
+    return {"ok": True, "id": qid, "message": "Votre question sera montrée à votre médecin au prochain contrôle."}

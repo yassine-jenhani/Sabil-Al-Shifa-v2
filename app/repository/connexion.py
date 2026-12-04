@@ -48,6 +48,14 @@ CREATE TABLE IF NOT EXISTS contexte (
   mesure_id INTEGER NOT NULL REFERENCES mesure(id),
   code TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS question_patient (
+  id INTEGER PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patient(id),
+  quand TEXT,
+  texte TEXT,
+  original TEXT,
+  origine TEXT
+);
 CREATE TABLE IF NOT EXISTS aidant (
   id INTEGER PRIMARY KEY,
   patient_id INTEGER NOT NULL REFERENCES patient(id),
