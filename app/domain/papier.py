@@ -11,7 +11,7 @@ from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
-
+from app.domain.formats import mg_vers_g_l
 from app.domain.medicaments import CLASSES, classer
 from app.domain.plan import COLONNES, LIBELLES, Plan, colonne_de, heures_cycle
 from app.domain.regles import vers_mg_dl
@@ -131,7 +131,7 @@ def interpreter_feuille(f: FeuilleLue, unite_profil: str | None, aujourdhui: dat
         doublon = d is not None and (d, c.colonne) in deja
         out.append({"jour": d.isoformat() if d else None, "jour_ecrit": c.jour_ecrit, "colonne": c.colonne,
                     "libelle": LIBELLES.get(c.colonne, "Moment inconnu"), "valeur_ecrite": c.valeur_ecrite,
-                    "mg": mg, "g_l": round(mg / 100, 2) if mg else None, "a_confirmer": bool(raisons),
+                    "mg": mg, "g_l": mg_vers_g_l(mg) if mg else None, "a_confirmer": bool(raisons),
                     "raisons": raisons, "deja_dans_le_carnet": doublon,
                     "coche": not raisons and not doublon})
     return {"lisible": True, "unite": unite, "unite_supposee": supposee, "propositions": out,
