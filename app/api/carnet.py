@@ -9,8 +9,8 @@ from app.domain.carnet_repond import comprendre, repondre
 from app.domain.clinique import lire_carnet
 from app.domain.regles import carnet, faits_periode
 from app.domain.synthese import rediger_synthese
-from app.repository import mesures_de
 from app.schemas.question import QuestionIn
+from app.repository import mesures_de, plan_de
 
 router = APIRouter(tags=["carnet"])
 
@@ -24,8 +24,9 @@ def lire_le_carnet(pid: int, db: Db, maintenant: Maintenant, jours: int = 14) ->
 @router.get("/resume/{pid}")
 def resume(pid: int, db: Db, maintenant: Maintenant, jours: int = 14) -> list[dict[str, Any]]:
     profil = profil_ou_404(db, pid)
-    # Le rythme de mesures vient du plan ; il sera passé quand le plan sera porté (défaut de lire_carnet d'ici là).
-    observations = lire_carnet(mesures_de(db, pid), profil, maintenant=maintenant(), jours=jours)
+    plan = plan_de(db, pid)
+    rythme = plan.rythme_mesures if plan else None      # « cycle_controle » : pas d'alerte « carnet peu rempli »
+    observations = lire_carnet(mesures_de(db, pid), profil, maintenant=maintenant(), jours=jours, rythme=rythme)
     return [asdict(o) for o in observations]
 
 
