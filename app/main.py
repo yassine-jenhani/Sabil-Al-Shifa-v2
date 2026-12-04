@@ -11,9 +11,9 @@ from app.repository import connexion
 from app.services.lecture import Lecteur, lecteur_gemini
 from app.services.question import Modele, modele_question_gemini
 from app.services.synthese import Texte
-from app.api import carnet, lecture, mesures, patients, profil, sante
+from app.api import carnet, lecture, mesures, patients, profil, sante, plan
 
-ROUTEURS = (sante, patients, lecture, mesures, carnet, profil)      # une ligne de plus à chaque nouveau routeur
+ROUTEURS = (sante, patients, lecture, mesures, carnet, profil, plan)      # une ligne de plus à chaque nouveau routeur
 
 
 def creer_app(db: sqlite3.Connection, *, lire: Lecteur, modele: Modele | None = None,
