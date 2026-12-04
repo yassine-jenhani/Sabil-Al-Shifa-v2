@@ -11,6 +11,7 @@ from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
+
 from app.domain.formats import mg_vers_g_l
 from app.domain.medicaments import CLASSES, classer
 from app.domain.plan import COLONNES, LIBELLES, Plan, colonne_de, heures_cycle
